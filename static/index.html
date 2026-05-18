@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat2Chart AI - 用自然语言生成数学可视化</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <!-- 品牌标题 -->
+    <div class="header">
+      <h1>Chat2Chart AI</h1>
+      <p>用自然语言生成数学可视化</p>
+    </div>
+
+    <!-- 快捷示例按钮 -->
+    <div class="quick-btns">
+      <button class="quick-btn" data-prompt="画出马鞍面 z = x^2 - y^2，范围 -3 到 3">马鞍面</button>
+      <button class="quick-btn" data-prompt="z = sin(sqrt(x^2 + y^2))，x和y从-8到8">涟漪面</button>
+      <button class="quick-btn" data-prompt="画一条3D螺旋线，从0到4π">螺旋线</button>
+      <button class="quick-btn" data-prompt="画一个参数化的3D环面，用 go.Surface">环面</button>
+    </div>
+
+    <!-- 主输入区 -->
+    <textarea id="prompt" rows="4" placeholder="描述你想画的数学函数，例如：z = sin(sqrt(x²+y²))"></textarea>
+
+    <!-- 发送按钮 -->
+    <button id="generate" class="btn-primary">生成图表 (Ctrl+Enter)</button>
+
+    <!-- Loading -->
+    <div id="spinner" class="spinner"></div>
+
+    <!-- 错误提示 -->
+    <div id="toast" class="toast"></div>
+
+    <!-- 图表渲染区 -->
+    <div id="chart" style="width:100%;min-height:500px;"></div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
