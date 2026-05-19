@@ -5,38 +5,134 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Chat2Chart AI - 用自然语言生成数学可视化</title>
   <link rel="stylesheet" href="/static/style.css">
-  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+  <script src="/static/plotly.min.js"></script>
 </head>
 <body>
-  <div class="container">
-    <!-- 品牌标题 -->
-    <div class="header">
-      <h1>Chat2Chart AI</h1>
-      <p>用自然语言生成数学可视化</p>
-    </div>
+  <!-- ====== 顶部标题栏 ====== -->
+  <header class="titlebar">
+    <span class="titlebar-brand">Chat2Chart AI</span>
+    <span class="titlebar-subtitle">用自然语言生成数学可视化</span>
+  </header>
 
-    <!-- 快捷示例按钮 -->
-    <div class="quick-btns">
-      <button class="quick-btn" data-prompt="画出马鞍面 z = x^2 - y^2，范围 -3 到 3">马鞍面</button>
-      <button class="quick-btn" data-prompt="z = sin(sqrt(x^2 + y^2))，x和y从-8到8">涟漪面</button>
-      <button class="quick-btn" data-prompt="画一条3D螺旋线，从0到4π">螺旋线</button>
-      <button class="quick-btn" data-prompt="画一个参数化的3D环面，用 go.Surface">环面</button>
-    </div>
+  <!-- ====== 主体：左侧功能栏 + 右侧内容区 ====== -->
+  <div class="workspace">
 
-    <!-- 主输入区 -->
-    <textarea id="prompt" rows="4" placeholder="描述你想画的数学函数，例如：z = sin(sqrt(x²+y²))"></textarea>
+    <!-- 左侧功能栏 -->
+    <nav class="sidebar">
+      <div class="sidebar-item active" data-panel="chart-panel">
+        <svg class="sidebar-icon" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6">
+          <polygon points="14,3 25,23 3,23"/>
+        </svg>
+        <span class="sidebar-label">3D 可视化</span>
+      </div>
+      <div class="sidebar-item" data-panel="doc-panel">
+        <svg class="sidebar-icon" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6">
+          <rect x="5" y="5" width="18" height="18" rx="2"/>
+          <line x1="9" y1="10" x2="19" y2="10"/>
+          <line x1="9" y1="14" x2="19" y2="14"/>
+          <line x1="9" y1="18" x2="16" y2="18"/>
+        </svg>
+        <span class="sidebar-label">参考文档</span>
+      </div>
+      <!-- 后续功能在此添加 -->
+    </nav>
 
-    <!-- 发送按钮 -->
-    <button id="generate" class="btn-primary">生成图表 (Ctrl+Enter)</button>
+    <!-- 右侧内容区 -->
+    <main class="main-content">
 
-    <!-- Loading -->
-    <div id="spinner" class="spinner"></div>
+      <!-- ====== 面板 A: 3D 可视化 ====== -->
+      <div id="chart-panel" class="panel active">
 
-    <!-- 错误提示 -->
-    <div id="toast" class="toast"></div>
+        <!-- 快捷示例按钮 -->
+        <div class="quick-btns">
+          <button class="quick-btn" data-prompt="画出马鞍面 z = x^2 - y^2，范围 -3 到 3">马鞍面</button>
+          <button class="quick-btn" data-prompt="z = sin(sqrt(x^2 + y^2))，x和y从-8到8">涟漪面</button>
+          <button class="quick-btn" data-prompt="画一条3D螺旋线，从0到4π">螺旋线</button>
+          <button class="quick-btn" data-prompt="画一个参数化的3D环面，用 go.Surface">环面</button>
+        </div>
 
-    <!-- 图表渲染区 -->
-    <div id="chart" style="width:100%;min-height:500px;"></div>
+        <!-- 模式选择 + 输入区 -->
+        <div class="mode-row">
+          <span class="mode-label">图表类型：</span>
+          <select id="chart-type" class="chart-type-select">
+            <option value="math_3d">静态 3D 图表</option>
+            <option value="wave_anim">波动动画</option>
+          </select>
+        </div>
+        <div class="input-row">
+          <textarea id="prompt" rows="3" placeholder="描述你想画的数学函数，例如：z = sin(sqrt(x²+y²))"></textarea>
+          <button id="generate" class="btn-generate">生成图表</button>
+        </div>
+        <div class="hint">Ctrl + Enter 快速生成</div>
+
+        <!-- 动画控制栏（默认隐藏） -->
+        <div id="anim-controls" class="anim-controls" style="display:none;">
+          <button id="anim-prev" title="上一帧">◀</button>
+          <button id="anim-play" title="播放">▶</button>
+          <button id="anim-next" title="下一帧">▶</button>
+          <input type="range" id="anim-progress" min="0" max="100" value="0">
+          <span id="anim-counter">0/0</span>
+          <select id="anim-speed">
+            <option value="0.5">0.5x</option>
+            <option value="1" selected>1x</option>
+            <option value="2">2x</option>
+          </select>
+        </div>
+
+        <!-- Loading -->
+        <div id="spinner" class="spinner"></div>
+
+        <!-- 错误提示 -->
+        <div id="toast" class="toast"></div>
+
+        <!-- 图表渲染区 -->
+        <div id="chart"></div>
+      </div>
+
+      <!-- ====== 面板 B: 参考文档 ====== -->
+      <div id="doc-panel" class="panel">
+        <div class="doc-content">
+          <h2>Chat2ChartAI 能做什么</h2>
+          <p>这是一个 <strong>自然语言 → 3D 数学可视化</strong> 工具，支持以下图表类型：</p>
+
+          <table class="doc-table">
+            <thead>
+              <tr><th>图表类型</th><th>Plotly 实现</th><th>说明</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>函数曲面</td><td><code>go.Surface</code></td><td>z = f(x,y) 标准高度曲面</td></tr>
+              <tr><td>参数曲面</td><td><code>go.Surface</code></td><td>球面 / 环面 / 柱面</td></tr>
+              <tr><td>3D 曲线</td><td><code>go.Scatter3d</code></td><td>空间曲线 / 螺旋线</td></tr>
+              <tr><td>立体几何体</td><td><code>go.Mesh3d</code></td><td>立方体 / 四面体 / 棱锥 / 棱柱</td></tr>
+              <tr><td>隐式曲面</td><td><code>go.Isosurface</code></td><td>f(x,y,z) = 0 方程可视化</td></tr>
+              <tr><td>体渲染</td><td><code>go.Volume</code></td><td>3D 标量场 / 密度场</td></tr>
+              <tr><td>波动动画</td><td><code>go.Frame</code></td><td>沿任意方向传播的平面波动画</td></tr>
+            </tbody>
+          </table>
+
+          <h3>快速体验</h3>
+          <p>点击下方示例，自动跳转到 3D 可视化面板并生成图表：</p>
+          <div class="doc-examples">
+            <button class="doc-example-btn" data-prompt="画出马鞍面 z = x^2 - y^2，范围 -3 到 3">马鞍面 →</button>
+            <button class="doc-example-btn" data-prompt="z = sin(sqrt(x^2 + y^2))，x和y从-8到8">涟漪面 →</button>
+            <button class="doc-example-btn" data-prompt="画一条3D螺旋线，从0到4π">螺旋线 →</button>
+            <button class="doc-example-btn" data-prompt="画一个参数化的3D环面，用 go.Surface">环面 →</button>
+            <button class="doc-example-btn" data-prompt="画一个立方体">立方体 →</button>
+            <button class="doc-example-btn" data-prompt="画一个球面 x²+y²+z²=4">球面 →</button>
+          </div>
+
+          <h3>使用技巧</h3>
+          <ul>
+            <li>输入数学公式时可以用自然语言描述，AI 会自动补全</li>
+            <li>输入 <code>sin</code> 会自动生成径向正弦波（涟漪面）</li>
+            <li>输入 <code>马鞍面</code> / <code>saddle</code> 会生成双曲抛物面</li>
+            <li>指定范围如 <code>x从-5到5，y从0到10</code> 可自定义坐标域</li>
+            <li>要生成动画，描述中需包含传播方向，如「沿x轴正方向传播的平面波」</li>
+          </ul>
+        </div>
+      </div>
+
+    </main>
   </div>
 
   <script src="/static/app.js"></script>

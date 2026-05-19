@@ -1,13 +1,25 @@
 import sys
-sys.path.insert(0, "D:/Chat2ChartAI")
+import os
 
+# 将项目根目录加入 sys.path（基于本文件位置）
+_project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, _project_root)
+
+import asyncio
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
-from app.ai_service import generate_code
+from app.ai_service import generate_code, cache_info, cache_clear
 from app.sandbox import execute
+
+
+# --------------- 路径常量 ---------------
+
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+STATIC_DIR = os.path.join(BASE_DIR, "static")
+INDEX_PATH = os.path.join(STATIC_DIR, "index.html")
 
 
 # --------------- Pydantic models ---------------
@@ -53,6 +65,19 @@ async def health():
     return {"status": "ok"}
 
 
+@app.get("/api/cache")
+async def cache_status():
+    """查看代码生成缓存状态（调试用）。"""
+    return cache_info()
+
+
+@app.post("/api/cache/clear")
+async def clear_cache():
+    """清空代码生成缓存（调试用）。"""
+    count = cache_clear()
+    return {"cleared": count}
+
+
 @app.post("/api/generate")
 async def generate(req: GenerateRequest):
     try:
@@ -68,8 +93,8 @@ async def generate(req: GenerateRequest):
 
 @app.get("/", response_class=HTMLResponse)
 async def index():
-    with open("D:/Chat2ChartAI/static/index.html", "r", encoding="utf-8") as f:
+    with open(INDEX_PATH, "r", encoding="utf-8") as f:
         return f.read()
 
 
-app.mount("/static", StaticFiles(directory="D:/Chat2ChartAI/static"), name="static")
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

@@ -15,13 +15,15 @@ Chat2ChartAI/
 │   ├── sandbox.py           # 安全代码执行引擎
 │   ├── prompts/
 │   │   ├── __init__.py
-│   │   └── math_3d.py      # 数学 3D 可视化 System Prompt
+│   │   ├── math_3d.py      # 静态 3D 可视化 System Prompt
+│   │   └── wave_anim.py    # 波动动画 System Prompt
 │   └── renderers/
 │       └── __init__.py     # 渲染器扩展槽位
 └── static/
-    ├── index.html          # 极简深色主题前端
-    ├── style.css           # 样式
-    └── app.js              # 交互逻辑
+    ├── index.html          # VS Code 风格双栏布局前端
+    ├── style.css           # 深色主题样式
+    ├── app.js              # 面板切换 + 图表生成 + 动画播放
+    └── plotly.min.js       # Plotly.js 本地化
 ```
 
 ## 数据流
@@ -108,10 +110,8 @@ z = sin(sqrt(x^2 + y^2))，范围 -8 到 8
 
 ```
 PROMPT_MAP = {
-    "math_3d": MATH_3D_SYSTEM_PROMPT,
-    "chart_2d": CHART_2D_SYSTEM_PROMPT,   # 2D 图表
-    "finance":  FINANCE_SYSTEM_PROMPT,     # 金融图表
-    "geo":      GEO_SYSTEM_PROMPT,         # 地理可视化
+    "math_3d": MATH_3D_SYSTEM_PROMPT,      # 静态 3D 图表
+    "wave_anim": WAVE_ANIM_SYSTEM_PROMPT,  # 波动动画
 }
 ```
 
